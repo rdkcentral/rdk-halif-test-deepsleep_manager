@@ -42,7 +42,7 @@ class deepsleepClass():
     This module provides common extensions for Deepsleep Manager Module.
 
     """
-    def __init__(self, moduleConfigProfileFile:str, session=None, testSuite:str="L3 Deepsleep manager", targetWorkspace="/tmp", copyArtifacts:bool=True ):
+    def __init__(self, moduleConfigProfileFile:str, session=None, testSuite:str="L3 Deepsleep manager", targetWorkspace="/tmp", copyArtifacts:bool=True):
         """
         Initializes the Deepsleep Manager class function.
         Args:
@@ -53,29 +53,72 @@ class deepsleepClass():
             None
         """
 
-        self.moduleName = "deepsleepmanager"
-        self.testConfigFile =  os.path.join(dir_path, "deepsleep_testConfig.yml")
+        self.is_unified_mode = os.getenv("VTS_EXEC_MODE") == "UNIFIED"
+
+        # Initial settings
+        if self.is_unified_mode:
+            self.moduleName = "L3Tests"
+            self.testConfigFile = os.path.join(
+                dir_path,
+                "../../../../../",
+                "host/tests/TestCases/vts_l3_test_setup.yaml"
+            )
+        else:
+            self.moduleName = "deepsleepmanager"
+            self.testConfigFile = os.path.join(
+                dir_path,
+                "deepsleep_testConfig.yml"
+            )
+
         self.testSuite = testSuite
 
-        # Load configurations for device profile and menu
-        self.moduleConfigProfile = ConfigRead( moduleConfigProfileFile , self.moduleName)
-        self.testConfig    = ConfigRead(self.testConfigFile, self.moduleName)
-        self.testConfig.test.execute = os.path.join(targetWorkspace, self.testConfig.test.execute)
-        self.testConfig.test.execute = self.testConfig.test.execute + f" -p {os.path.basename(moduleConfigProfileFile)}"
+        # Load module profile configuration
+        profileModuleName = "deepsleepmanager" if self.is_unified_mode else self.moduleName
+        self.moduleConfigProfile = ConfigRead(
+            moduleConfigProfileFile,
+            profileModuleName
+        )
 
-        self.utMenu        = UTSuiteNavigatorClass(self.testConfig, None, session)
-        self.testSession   = session
-        self.utils         = utBaseUtils()
+        # Load test configuration
+        testModuleName = "L3Tests" if self.is_unified_mode else self.moduleName
+        self.testConfig = ConfigRead(
+            self.testConfigFile,
+            testModuleName
+        )
+
+        self.testConfig.test.execute = os.path.join(
+            targetWorkspace,
+            self.testConfig.test.execute
+        )
+        self.testConfig.test.execute += (
+            f" -p {os.path.basename(moduleConfigProfileFile)}"
+        )
+
+        self.utMenu = UTSuiteNavigatorClass(
+            self.testConfig,
+            None,
+            session
+        )
+        self.testSession = session
+        self.utils = utBaseUtils()
 
         if copyArtifacts:
-            # Copy bin files to the target
+            artifactBaseDir = (
+                os.path.join(dir_path, "../../")
+                if self.is_unified_mode
+                else dir_path
+            )
+
             for artifact in self.testConfig.test.artifacts:
-                filesPath = os.path.join(dir_path, artifact)
-                self.utils.rsync(self.testSession, filesPath, targetWorkspace)
+                filesPath = os.path.join(artifactBaseDir, artifact)
+                self.utils.rsync(
+                    self.testSession,
+                    filesPath,
+                    targetWorkspace
+                )
 
-            # Copy the profile file to the target
-            self.utils.scpCopy(self.testSession, moduleConfigProfileFile, targetWorkspace)
-
+            # Copy profile file
+            self.utils.scpCopy(self.testSession,moduleConfigProfileFile,targetWorkspace)
         self.utMenu.start()
 
     def searchPattern(self, haystack, pattern):

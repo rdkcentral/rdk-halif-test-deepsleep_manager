@@ -58,6 +58,7 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
         self.testWakeupSources = ["TIMER", "POWER_KEY", "IR", "CEC", "LAN", "WIFI"]
         self.testWakeupReason = ["TIMER", "FRONT_PANEL", "IR", "CEC", "LAN", "WLAN"]
         self.testTimer = 60 #one minute
+        self.is_unified_mode = os.getenv("VTS_EXEC_MODE") == "UNIFIED"
 
         super().__init__(self.testName, self.qcID, log)
 
@@ -74,7 +75,7 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
 
         # Get path to device profile file
         deviceTestSetup = self.cpe.get("test")
-        if isUnifiedMode():
+        if self.is_unified_mode:
             self.profile_type = self.cpe.get("profile_type")
             self.moduleConfigProfileFile = os.path.join(dir_path,"../../" ,deviceTestSetup.get("profile"))
             self.moduleConfigProfileFile = self.moduleConfigProfileFile.replace("{profile_type}", self.profile_type)
@@ -417,9 +418,6 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
         # Delete the deepsleep and power classes
         del self.testDeepsleep
         del self.testPower
-
-def isUnifiedMode():
-    return os.getenv("VTS_EXEC_MODE") == "UNIFIED"
 
 if __name__ == '__main__':
     summerLogName = os.path.splitext(os.path.basename(__file__))[0] + "_summery"
