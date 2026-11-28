@@ -74,10 +74,11 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
 
         # Get path to device profile file
         deviceTestSetup = self.cpe.get("test")
-        if self._moduleName is not None:
+        if isUnifiedMode():
             self.profile_type = self.cpe.get("profile_type")
             self.moduleConfigProfileFile = os.path.join(dir_path,"../../" ,deviceTestSetup.get("profile"))
             self.moduleConfigProfileFile = self.moduleConfigProfileFile.replace("{profile_type}", self.profile_type)
+            print(f"Module config profile file: {self.moduleConfigProfileFile}")
         else:
             self.moduleConfigProfileFile = os.path.join(dir_path, deviceTestSetup.get("profile"))
         self.targetWorkspaceDeepsleep = self.cpe.get("target_directory")
@@ -416,6 +417,9 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
         # Delete the deepsleep and power classes
         del self.testDeepsleep
         del self.testPower
+
+def isUnifiedMode():
+    return os.getenv("VTS_EXEC_MODE") == "UNIFIED"
 
 if __name__ == '__main__':
     summerLogName = os.path.splitext(os.path.basename(__file__))[0] + "_summery"
