@@ -70,8 +70,8 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
         self.testUserResponse = utUserResponse()
 
         # Open Session for hal test
-        self.hal_session_deepsleep = self.dut.getConsoleSession("ssh_hal_deepsleep_test")
-        self.hal_session_power = self.dut.getConsoleSession("ssh_hal_power_test")
+        self.hal_session_deepsleep = self.dut.getConsoleSession("ssh_hal_deepsleep_test") if not self.is_unified_mode else self.dut.getConsoleSession("ssh_hal_test_1")
+        self.hal_session_power = self.dut.getConsoleSession("ssh_hal_power_test") if not self.is_unified_mode else self.dut.getConsoleSession("ssh_hal_test_2")
 
         # Get path to device profile file
         deviceTestSetup = self.cpe.get("test")

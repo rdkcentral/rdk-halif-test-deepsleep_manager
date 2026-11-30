@@ -24,6 +24,7 @@
 import os
 import sys
 import re
+from time import sleep, time
 
 # Add parent outside of the class directory
 dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -91,8 +92,7 @@ class deepsleepClass():
             self.testConfig.test.execute
         )
         self.testConfig.test.execute += (
-            f" -p {os.path.basename(moduleConfigProfileFile)}"
-        )
+            f" -p {os.path.join(targetWorkspace,os.path.basename(moduleConfigProfileFile))}")
 
         self.utMenu = UTSuiteNavigatorClass(
             self.testConfig,

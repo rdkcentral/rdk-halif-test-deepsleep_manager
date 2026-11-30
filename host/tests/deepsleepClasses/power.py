@@ -93,6 +93,9 @@ class powerManagerClass():
             targetWorkspace,
             self.testConfig.test.execute
         )
+        if self.is_unified_mode:
+            self.testConfig.test.execute += (
+                        f" -p {os.path.join(targetWorkspace,os.path.basename(moduleConfigProfileFile))}")
 
         self.testSuite = "L3 power manager"
         self.utMenu = UTSuiteNavigatorClass(self.testConfig, None, session)
