@@ -385,11 +385,17 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
 
             self.log.stepResult(result, f"Triggering wake up test for {source}")
 
-            self.log.stepStart(f"Check wakeup reason for {wakeReason}")
-            lastWakeupReason = self.testDeepsleep.getLastWakeupReason()
-            self.log.stepResult(wakeReason in lastWakeupReason, f"Check wakeup reason for {wakeReason}")
+            if result:
+                self.log.stepStart(f"Check wakeup reason for {wakeReason}")
+                lastWakeupReason = self.testDeepsleep.getLastWakeupReason()
+                self.log.stepResult(wakeReason in lastWakeupReason, f"Check wakeup reason for {wakeReason}")
 
-            self.testPower.setWakeupSource(testSource, 0)
+                self.testPower.setWakeupSource(testSource, 0)
+            else:
+                self.log.stepMessage( f"Device is not reachable after wake-up attempt using {source}. "
+                                      f"Exiting test to avoid further exceptions.")
+                finalResult = False
+                break
             finalResult &= result
 
         return finalResult
