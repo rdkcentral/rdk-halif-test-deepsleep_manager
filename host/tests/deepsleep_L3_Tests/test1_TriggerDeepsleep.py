@@ -58,6 +58,7 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
         self.testWakeupSources = ["TIMER", "POWER_KEY", "IR", "CEC", "LAN", "WIFI"]
         self.testWakeupReason = ["TIMER", "FRONT_PANEL", "IR", "CEC", "LAN", "WLAN"]
         self.testTimer = 60 #one minute
+        self.is_unified_mode = os.getenv("VTS_EXEC_MODE") == "UNIFIED"
 
         super().__init__(self.testName, self.qcID, log)
 
@@ -69,12 +70,18 @@ class deepsleep_test1_TriggerDeepsleep(utHelperClass):
         self.testUserResponse = utUserResponse()
 
         # Open Session for hal test
-        self.hal_session_deepsleep = self.dut.getConsoleSession("ssh_hal_deepsleep_test")
-        self.hal_session_power = self.dut.getConsoleSession("ssh_hal_power_test")
+        self.hal_session_deepsleep = self.dut.getConsoleSession("ssh_hal_deepsleep_test") if not self.is_unified_mode else self.dut.getConsoleSession("ssh_hal_test_1")
+        self.hal_session_power = self.dut.getConsoleSession("ssh_hal_power_test") if not self.is_unified_mode else self.dut.getConsoleSession("ssh_hal_test_2")
 
         # Get path to device profile file
         deviceTestSetup = self.cpe.get("test")
-        self.moduleConfigProfileFile = os.path.join(dir_path, deviceTestSetup.get("profile"))
+        if self.is_unified_mode:
+            self.profile_type = self.cpe.get("profile_type")
+            self.moduleConfigProfileFile = os.path.join(dir_path,"../../" ,deviceTestSetup.get("profile"))
+            self.moduleConfigProfileFile = self.moduleConfigProfileFile.replace("{profile_type}", self.profile_type)
+            print(f"Module config profile file: {self.moduleConfigProfileFile}")
+        else:
+            self.moduleConfigProfileFile = os.path.join(dir_path, deviceTestSetup.get("profile"))
         self.targetWorkspaceDeepsleep = self.cpe.get("target_directory")
         self.targetWorkspaceDeepsleep = os.path.join(self.targetWorkspaceDeepsleep, self.moduleNameDeepsleep)
 

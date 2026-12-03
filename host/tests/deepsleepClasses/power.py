@@ -65,20 +65,58 @@ class powerManagerClass():
             None
         """
 
-        self.moduleName = "power"
-        self.testConfigFile =  os.path.join(dir_path, "power_testConfig.yml")
-        self.testConfig    = ConfigRead(self.testConfigFile, self.moduleName)
-        self.testConfig.test.execute = os.path.join(targetWorkspace, self.testConfig.test.execute)
-        self.testSuite = "L3 power manager "
+        self.is_unified_mode = os.getenv("VTS_EXEC_MODE") == "UNIFIED"
 
-        self.deviceProfile = ConfigRead( moduleConfigProfileFile, self.moduleName)
-        self.utMenu        = UTSuiteNavigatorClass(self.testConfig, None, session)
-        self.testSession   = session
-        self.utils         = utBaseUtils()
+        configSection = "L3Tests" if self.is_unified_mode else "power"
+
+        self.testConfigFile = (
+            os.path.join(
+                dir_path,
+                "../../../../../",
+                "host/tests/TestCases/vts_l3_test_setup.yaml"
+            )
+            if self.is_unified_mode
+            else os.path.join(dir_path, "power_testConfig.yml")
+        )
+
+        self.testConfig = ConfigRead(
+            self.testConfigFile,
+            configSection
+        )
+
+        self.deviceProfile = ConfigRead(
+            moduleConfigProfileFile,
+            "power"
+        )
+
+        self.testConfig.test.execute = os.path.join(
+            targetWorkspace,
+            self.testConfig.test.execute
+        )
+        if self.is_unified_mode:
+            self.testConfig.test.execute += (
+                        f" -p {os.path.join(targetWorkspace,os.path.basename(moduleConfigProfileFile))}")
+
+        self.testSuite = "L3 power manager"
+        self.utMenu = UTSuiteNavigatorClass(self.testConfig, None, session)
+        self.testSession = session
+        self.utils = utBaseUtils()
+
+        artifactRoot = (
+            os.path.join(dir_path, "../../")
+            if self.is_unified_mode
+            else dir_path
+        )
 
         for artifact in self.testConfig.test.artifacts:
-            filesPath = os.path.join(dir_path, artifact)
-            self.utils.rsync(self.testSession, filesPath, targetWorkspace)
+            self.utils.rsync(
+                self.testSession,
+                os.path.join(artifactRoot, artifact),
+                targetWorkspace
+            )
+
+        # Copy the profile file to the target
+        self.utils.scpCopy(self.testSession, moduleConfigProfileFile, targetWorkspace)
 
         self.utMenu.start()
 
