@@ -25,6 +25,15 @@
 
 To execute `HAL` `L3` Python test cases, need a Python environment. Follow these steps mentioned in [HPK Public Documentation](https://github.com/rdkcentral/rdk-hpk-documentation/blob/main/README.md)
 
+### Required External Devices
+
+Some `deepsleep` `L3` wake-up test cases are triggered manually by the tester. Arrange the following equipment before starting the tests.
+
+|Device|Used for|Test cases|
+|------|--------|----------|
+|`IR` remote control|Trigger wake-up from `IR` while the `DUT` is in deep sleep|test1 (`IR` wake-up source)|
+|`CEC` source device (for example, a TV or `CEC` peer connected through the `HDMI` port, with a `CEC` adaptor on the test host if required)|Trigger wake-up from `CEC` while the `DUT` is in deep sleep|test1 (`CEC` wake-up source)|
+
 ### Update Configuration Files
 
 #### Rack Configuration File

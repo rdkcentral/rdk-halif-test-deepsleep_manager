@@ -24,6 +24,7 @@ This document describes the L3 Low Level Test Specification and Procedure Docume
 
 ### References
 
+- External devices required for L3: [Required External Devices](./deep-sleep-manager_L3_TestProcedure.md#required-external-devices)
 - `High Level Test Specification` - [DeepSleep Manager High Level TestSpec](deep-sleep-manager_High-Level_TestSpec.md)
 - `HAL Interface file` -  [DeepSleep Manager HAL header](https://github.com/rdkcentral/rdk-halif-deepsleep_manager/blob/main/include/deepSleepMgr.h)
 
