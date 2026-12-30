@@ -56,7 +56,7 @@ export CC="arm-rdk-linux-gnueabi-gcc  -march=armv7-a -mthumb -mfpu=neon -mfloat-
 - Clone the `HAL` Repository:
 
 ```bash
-git clone git@github.com:rdkcentral/rdk-halif-deepsleep_manager.git
+git clone https://github.com/rdkcentral/rdk-halif-deepsleep_manager.git
 ```
 
 - Set Project Version:
